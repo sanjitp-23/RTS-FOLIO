@@ -30,7 +30,7 @@ export default defineConfig({
   build: {
     target: 'es2022',
     rolldownOptions: {
-      input: ['index.html', 'works/index.html', 'about/index.html', 'skills/index.html', 'contact/index.html', ...globSync('work/*/index.html')],
+      input: ['index.html', 'works/index.html', 'experience/index.html', 'about/index.html', 'skills/index.html', 'contact/index.html', ...globSync('work/*/index.html')],
     },
   },
 });

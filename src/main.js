@@ -1,9 +1,11 @@
 import { setupMenu } from './menu.js';
 import { setupMark } from './mark.js';
+import { setupExperience } from './experience.js';
 import { setupAbout } from './about.js';
 import { setupAwards } from './awards.js';
 import { setupSkills } from './skills.js';
 import { setupContact } from './contact.js';
+import { setupLines } from './lines.js';
 import { setupWorks } from './works.js';
 import { setupProject } from './project.js';
 import { setupHome } from './home/home.js';
@@ -11,11 +13,13 @@ import { setupScroll } from './scroll.js';
 
 setupMenu();
 setupMark();
+setupExperience();
 setupAbout();
 setupAwards();
 setupSkills();
 setupContact();
+setupLines();
 setupWorks();
 setupProject();
 setupHome();
-if (document.querySelector('.about, .skills, .contact')) setupScroll();
+if (document.querySelector('.trail, .about, .skills, .contact')) setupScroll();

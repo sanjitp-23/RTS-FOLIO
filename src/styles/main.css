@@ -3,10 +3,12 @@
 @import './base.css';
 @import './header.css';
 @import './ticket.css';
+@import './experience.css';
 @import './about.css';
 @import './awards.css';
 @import './skills.css';
 @import './contact.css';
+@import './lines.css';
 @import './project.css';
 @import './works.css';
 @import './home.css';

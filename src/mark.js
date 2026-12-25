@@ -3,17 +3,25 @@
 export function setupMark() {
   const mark = document.querySelector('.wordmark');
   if (!mark) return;
+  const ring = mark.querySelector('.mark-read');
+  const cells = mark.querySelector('.mark-cells');
   const folds = !document.documentElement.classList.contains('page-home');
   let queued = false;
+  let room = 0;
+  let y = 0;
   const update = () => {
     queued = false;
-    const room = document.documentElement.scrollHeight - innerHeight;
-    mark.style.setProperty('--read', room > 40 ? Math.max(0, Math.min(1, scrollY / room)).toFixed(4) : 0);
-    mark.style.setProperty('--turn', `${(scrollY / 5).toFixed(1)}deg`);
-    mark.classList.toggle('folded', folds && scrollY > 60);
+    const read = room > 40 ? Math.max(0, Math.min(1, y / room)) : 0;
+    ring.style.strokeDasharray = `${read.toFixed(3)} 2`;
+    cells.style.rotate = `${(y / 5).toFixed(1)}deg`;
+    mark.classList.toggle('folded', folds && y > 60);
   };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-  addEventListener('scroll', ask, { passive: true });
-  addEventListener('resize', ask);
+  // The page is measured only when it changes, never in the middle of a scroll.
+  const measure = () => { room = document.documentElement.scrollHeight - innerHeight; y = scrollY; ask(); };
+  addEventListener('scroll', () => { y = scrollY; ask(); }, { passive: true });
+  addEventListener('resize', measure);
+  new ResizeObserver(measure).observe(document.body);
+  measure();
   update();
 }

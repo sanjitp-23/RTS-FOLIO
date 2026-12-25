@@ -28,6 +28,31 @@ const SHAPES = {
     fill(BLUE, 'M100 22c30 44 52 68 52 98a52 52 0 0 1-104 0c0-30 22-54 52-98z');
     line(CREAM, 11, 'M72 122a29 29 0 0 0 24 28');
   },
+  in(fill, line) {
+    fill(BLUE, 'M50 26a16 16 0 1 1-.1 0z');
+    line(BLUE, 22, 'M50 92v62');
+    line(CREAM, 22, 'M96 154V90M96 114c0-28 52-32 52 6v34');
+  },
+  cap(fill, line) {
+    fill(BLUE, 'M100 28l86 39-86 39-86-39z');
+    fill(CREAM, 'M50 118l50 23 50-23v28c-28 22-72 22-100 0z');
+    line(SAND, 11, 'M176 88v56');
+  },
+  id(fill, line) {
+    line(GREEN, 13, 'M100 20a80 80 0 1 1-.1 0z');
+    fill(CREAM, 'M68 54a10 10 0 1 1-.1 0z');
+    line(CREAM, 16, 'M68 90v46');
+    line(CREAM, 16, 'M96 74h10c44 0 44 62 0 62H96z');
+  },
+  flower(fill, line) {
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * TAU;
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      line(SAND, 21, `M${100 + c * 50} ${100 + s * 50}L${100 + c * 74} ${100 + s * 74}`);
+    }
+    fill(GREEN, 'M100 72a28 28 0 1 1-.1 0z');
+    fill(CREAM, 'M100 88a12 12 0 1 1-.1 0z');
+  },
   bulb(fill, line) {
     fill(SAND, 'M100 48a41 41 0 0 1 25 74c-5 5-7 9-7 15H82c0-6-2-10-7-15a41 41 0 0 1 25-74z');
     fill(CREAM, 'M82 144h36v28H82z');

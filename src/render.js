@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { site, menu, pages, home, about, achievements, skills, contact, projects } from './content.js';
+import { site, menu, pages, home, experience, about, achievements, skills, contact, projects } from './content.js';
 import { ticket } from './ticket.js';
 
 const art = (name) => readFileSync(new URL(`./art/${name}.svg`, import.meta.url), 'utf8');
@@ -117,6 +117,64 @@ const aboutPage = () => `
     </section>
   </main>`;
 
+// Months since January 2000, so roles can sit to scale on the ruler.
+const monthOf = (text) => { const [y, m] = text.split('-').map(Number); return (y - 2000) * 12 + m - 1; };
+
+function experiencePage() {
+  const { label, heading, text, now, roles, end } = experience;
+  const root = rootOf('experience');
+  const more = (link) => (link ? `<a class="role-more" href="${root}${link.to}"><span>${safe(link.label)}</span>${arrow}</a>` : '');
+  const start = monthOf(roles[0].from);
+  const today = new Date();
+  const span = (today.getFullYear() - 2000) * 12 + today.getMonth() + 1 - start; // the browser brings this up to date
+  const lead = roles.at(-1);
+  // A role that begins before an earlier one ends moves down a row.
+  let busy = 0;
+  const rods = roles.map((role) => {
+    const from = monthOf(role.from) - start;
+    const to = role.to ? monthOf(role.to) - start + 1 : span;
+    const low = from < busy;
+    if (!low) busy = to;
+    return `<a class="rod${low ? ' low' : ''}" href="#${role.id}" data-from="${from}" style="--from:${from};--to:${role.to ? to : 'var(--span)'}"><span class="sr-only">${role.title}, ${role.dates}</span></a>`;
+  });
+  const years = Array.from({ length: 8 }, (_, i) => `<span style="--from:${8 + i * 12}">${2025 + i}</span>`);
+  return `
+  <main class="trail">
+    <canvas class="culture" aria-hidden="true"></canvas>
+    <section class="trail-top" aria-labelledby="trail-title">
+      <p class="trail-label">${label}</p>
+      <h1 id="trail-title"><span class="line"><span>${heading[0]}</span></span> <span class="line"><em>${heading[1]}</em></span></h1>
+      <div class="trail-text"><p>${text}</p><a class="trail-now" href="#${lead.id}"><em>${now}</em><span>${lead.title}</span>${arrow}</a></div>
+      <div class="plate" aria-hidden="true"></div>
+    </section>
+    <nav class="ruler" aria-label="Roles by date" data-start="${start}" style="--span:${span}">
+      <div class="ruler-years" aria-hidden="true"><span style="--from:0">2024</span>${years.join('')}</div>
+      ${rods.join('\n      ')}
+      <span class="ruler-now" aria-hidden="true"><span class="ruler-month"></span></span>
+    </nav>
+    <ol class="roles">
+      ${roles
+        .map((role) => `<li class="role" id="${role.id}">
+        <div class="colony" data-colony="${role.colony}" data-size="${role.size}" aria-hidden="true"></div>
+        <div class="role-text">
+          <p class="role-dates">${role.dates}</p>
+          <h2>${role.title.replace(/\S+$/, '<span class="turn">$&</span>')}</h2>
+          <p class="role-place">${safe(role.place).replace(/ICMR–National/, 'ICMR&#8288;–&#8288;National')}</p>
+          <p class="role-about">${role.text}</p>
+          <ul class="role-tags" aria-label="Details">${role.tags.map((t) => `<li>${t}</li>`).join('')}</ul>
+          ${more(role.more)}
+        </div>
+      </li>`)
+        .join('\n      ')}
+    </ol>
+    <section class="trail-end" aria-labelledby="trail-end-title">
+      <h2 id="trail-end-title">${styled(end.heading)}</h2>
+      <div><p>${end.text}</p>${more(end.more)}</div>
+      ${ticket({ label: 'Contact me', icon: 'mail', href: `${root}contact/`, name: `Contact ${site.name}` })}
+    </section>
+  </main>`;
+}
+
 const skillsPage = () => `
   <main>
     <section class="skills" aria-labelledby="skills-title">
@@ -144,6 +202,32 @@ const skillsPage = () => `
     </section>
   </main>`;
 
+// A rotary dial, 500 across: numbers that stay, a plate of holes that turns, and the finger stop.
+// The petri dish sits in the middle.
+const onDial = (turn, r) => `${(250 + r * Math.sin((turn * Math.PI) / 180)).toFixed(1)} ${(250 - r * Math.cos((turn * Math.PI) / 180)).toFixed(1)}`;
+function dial(count) {
+  const places = Array.from({ length: 10 }, (_, i) => 60 - 30 * i);
+  const round = (at, r) => { const [x, y] = at.split(' ').map(Number); return `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`; };
+  return `<div class="dial" aria-hidden="true">
+          <svg viewBox="0 0 500 500">
+            <defs><linearGradient id="dial-metal" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#e4e6e0"/><stop offset=".55" stop-color="#b4b8b2"/><stop offset="1" stop-color="#868b86"/></linearGradient></defs>
+            <circle class="dial-bed" cx="250" cy="250" r="247"/>
+            <g class="dial-numbers">${places.map((turn, i) => { const [x, y] = onDial(turn, 183).split(' '); return `<text x="${x}" y="${y}"${i < count ? ` data-line="${i}"` : ''}>${(i + 1) % 10}</text>`; }).join('')}</g>
+            <g class="dial-plate">
+              <path class="dial-metal" fill-rule="evenodd" d="${round('250 250', 232)}${round('250 250', 126)}${places.map((turn) => round(onDial(turn, 183), 28)).join('')}"/>
+              ${places.map((turn) => `<path class="dial-rim" d="${round(onDial(turn, 183), 28)}"/>`).join('')}
+            </g>
+            <path class="dial-stop" d="M${onDial(113, 243)}L${onDial(113, 178)}L${onDial(119, 164)}"/>
+          </svg>
+          <div class="dial-dish"><canvas></canvas></div>
+        </div>`;
+}
+
+const contactLines = contact.lines.list.map((line) => ({
+  ...line,
+  to: line.icon ? site.links.find((l) => l.icon === line.icon)?.to : projects.find((p) => p.slug === line.project)?.button.link,
+})).filter((line) => line.to); // a line without an address is not shown
+
 const contactPage = () => `
   <main>
     <section class="contact" aria-labelledby="contact-title">
@@ -159,8 +243,18 @@ const contactPage = () => `
         </div>
         <div class="phone" role="img" aria-label="A hand in a lab coat lifting the receiver of an old telephone">${art('telephone')}</div>
         <nav class="contact-links" aria-label="${site.name} online">
-          ${site.links.map((l) => `<a href="${l.to}" target="_blank" rel="noopener noreferrer" aria-label="${l.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[l.icon]}</svg><span aria-hidden="true">${l.label}</span></a>`).join('')}
+          ${site.links.map((l) => `<a href="${l.to.replace(/&/g, '&amp;')}" target="_blank" rel="noopener noreferrer" aria-label="${l.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[l.icon]}</svg><span aria-hidden="true">${l.label}</span></a>`).join('')}
+          <a href="#lines" aria-label="Direct lines, further down"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 1.500a10.500 10.500 0 1 1 0 21 10.500 10.500 0 0 1 0-21M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M15.300 4.100a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400M8.700 4.100a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400M5 9.400a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400M7 15.200a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400M12.600 17a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400"/></svg><span aria-hidden="true">Direct lines</span></a>
         </nav>
+      </div>
+    </section>
+    <section class="lines" id="lines" aria-labelledby="lines-title">
+      <h2 class="boxed-heading" id="lines-title"><span>${contact.lines.title[0]}</span> <strong>${contact.lines.title[1]}</strong></h2>
+      <div class="line-stage">
+        <ol class="line-list">
+          ${contactLines.map((l) => `<li class="line" data-shape="${l.shape}"><a href="${l.to.replace(/&/g, '&amp;')}" target="_blank" rel="noopener noreferrer"><span class="line-kind">${l.kind}</span><span class="line-name">${l.title}</span><span class="line-detail">${l.detail}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg><span class="sr-only">, opens in a new tab</span></a></li>`).join('\n          ')}
+        </ol>
+        ${dial(contactLines.length)}
       </div>
     </section>
   </main>`;
@@ -173,9 +267,9 @@ const picture = ([name, alt], cover) => `
           <div class="project-frame"><button type="button" class="project-picture" aria-label="Enlarge picture: ${alt}"><img src="/images/work/${name}.webp" srcset="/images/work/${name}-800.webp 800w, /images/work/${name}.webp 1600w" sizes="(max-width: 960px) 93vw, (min-width: 2240px) 1840px, 84vw" alt="${alt}" width="1600" height="870" ${cover ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'} /></button></div>
         </figure>`;
 
-function projectButton({ type, link } = {}) {
+function projectButton({ type, link, label = 'Read paper' } = {}) {
   if (type === 'cv' && showCv) return ticket({ label: 'View CV', icon: 'file', href: site.cv && `../../${site.cv}`, name: site.cv ? 'View CV' : 'View CV, coming soon', external: true });
-  if (type === 'paper' && link) return ticket({ label: 'Read paper', icon: 'file', href: link, external: true });
+  if (type === 'paper' && link) return ticket({ label, icon: 'file', href: link, external: true });
   return '';
 }
 
@@ -234,6 +328,14 @@ function projectPage(index) {
   </main>`;
 }
 
+// On Works, a project with a publication gives its last tag's place to a link to it.
+function captionTags({ tags, button: { type, link, label = 'Read paper' } = {} }) {
+  const paper = type === 'paper' && link;
+  const items = (paper ? tags.slice(0, -1) : tags).map((t) => `<li>${t}</li>`);
+  if (paper) items.push(`<li class="caption-link"><a href="${link}" target="_blank" rel="noopener noreferrer">${label}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg><span class="sr-only">, opens in a new tab</span></a></li>`);
+  return items.join('');
+}
+
 const worksPage = () => `
   <main>
     <section class="spiral" aria-roledescription="carousel" aria-label="All projects">
@@ -256,7 +358,7 @@ const worksPage = () => `
           ${ticket({ label: 'View Project', icon: 'globe', href: `../work/${p.slug}/`, name: `View project: ${safe(p.title)}` })}
         </div>
         <p class="sr-only">${p.credit.join(': ')}</p>
-        <ul aria-label="Topics">${p.tags.map((t) => `<li>${t}</li>`).join('')}</ul>
+        <ul aria-label="Topics">${captionTags(p)}</ul>
         <p class="caption-text">${keep(p.intro)}</p>
       </article>`)
         .join('\n      ')}
@@ -291,6 +393,7 @@ const homePage = () => `
 const main = {
   home: homePage,
   works: worksPage,
+  experience: experiencePage,
   about: aboutPage,
   skills: skillsPage,
   contact: contactPage,

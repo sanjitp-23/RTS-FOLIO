@@ -22,8 +22,10 @@
 .contact-links { grid-area: links; display: grid; gap: clamp(8px, .85vw, 14px); }
 .contact-links a { display: grid; place-items: center; width: clamp(44px, 3.3vw, 54px); aspect-ratio: 1; border-radius: var(--radius); background: var(--tag); color: var(--ink); }
 .contact-links svg { width: 50%; fill: currentColor; }
-.contact-links a { position: relative; }
-.contact-links span { position: absolute; top: calc(100% + .5em); writing-mode: vertical-rl; color: var(--ink); font: italic 400 clamp(19px, 1.6vw, 26px)/1 var(--serif); letter-spacing: 0; }
+.contact-links { position: relative; }
+/* One name shows at a time, under the icons: the one pointed at, or the last. */
+.contact-links span { position: absolute; top: calc(100% + .7em); left: 50%; translate: -50%; writing-mode: vertical-rl; color: var(--ink); font: italic 400 clamp(19px, 1.6vw, 26px)/1 var(--serif); letter-spacing: 0; white-space: nowrap; opacity: 0; pointer-events: none; }
+.contact-links a:is(:hover, :focus-visible) span, .contact-links:not(:has(a:is(:hover, :focus-visible))) a:last-child span { opacity: 1; }
 .contact-links a:is(:hover, :focus-visible) { background: var(--ink); color: var(--black); }
 
 @media (max-width: 1040px) and (orientation: portrait) {
@@ -70,14 +72,18 @@
   .phone { max-width: calc((100svh - 150px) * 1536 / 1310); }
 }
 
+@media (max-height: 640px) { .contact-links span { display: none; } }
+
 @media (prefers-reduced-motion: no-preference) {
   html:not(.returning) .contact-copy :is(.contact-intro, h1 span, .contact-text, .contact-actions) { animation: contact-rise .62s var(--ease) var(--after, 0ms) backwards; }
   .contact h1 span { --after: 60ms; }
   .contact h1 span + span { --after: .11s; }
   .contact-text { --after: .16s; }
   .contact-actions { --after: .21s; }
-  .contact-links a { transition: color .18s, background-color .18s, transform .18s; }
-  .contact-links a:is(:hover, :focus-visible) { transform: translateY(-2px); }
-  .contact-links a:active { transform: translateY(4px); }
+  .contact-links a { transition: color .18s, background-color .18s; }
+  .contact-links svg { transition: transform .18s; }
+  .contact-links span { transition: opacity .2s; }
+  .contact-links a:is(:hover, :focus-visible) svg { transform: translateY(-2px); }
+  .contact-links a:active svg { transform: translateY(4px); }
 }
 @keyframes contact-rise { from { opacity: 0; transform: translateY(.75em); } }

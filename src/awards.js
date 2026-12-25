@@ -15,7 +15,8 @@ const lettersOf = (text) => {
   }).flatMap((el, i) => (i ? [' ', el] : [el]));
 };
 
-function layered(title, tag = 'span') {
+// The title as two layers of letters, upright and italic, that roll past each other.
+export function layered(title, tag = 'span') {
   const text = title.textContent;
   const spoken = Object.assign(document.createElement('span'), { className: 'sr-only', textContent: text });
   const layers = ['upright', 'slanted'].map((name) => {
@@ -128,8 +129,8 @@ export function setupAwards() {
   reduced.addEventListener('change', () => { dish?.show(active, true); run(); settle(); });
 
   // The dish is made when the list comes near.
-  new IntersectionObserver(async ([{ isIntersecting }]) => {
-    visible = isIntersecting;
+  new IntersectionObserver(async (entries) => {
+    visible = entries.at(-1).isIntersecting; // a quick jump can report twice; the last one counts
     if (visible && !dish) {
       const { createDish } = await import('./dish.js');
       dish ??= createDish(canvas, rows.map((row) => row.dataset.shape));

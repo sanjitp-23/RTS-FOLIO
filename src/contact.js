@@ -66,7 +66,8 @@ export function setupContact() {
   draw(reduced.matches ? 1 : 0);
   addEventListener('load', pickUp, { once: true });
   new IntersectionObserver(
-    ([entry]) => {
+    (entries) => {
+      const entry = entries.at(-1);
       inView = entry.isIntersecting && entry.intersectionRatio >= 0.3;
       if (entry.isIntersecting) pickUp();
       else {

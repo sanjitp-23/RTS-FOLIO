@@ -10,10 +10,11 @@ Portfolio of Raghav T. S., a microbiology researcher in Chennai, India, explorin
 | --- | --- |
 | **Loading gate** | A living culture of bacteria spreads while the site loads. Your cursor is the antibiotic; the red ones resist. |
 | **Home** | Scrolling walks Raghav over the horizon of a 3D Earth, which you can turn by dragging. |
-| **Works** | Four research projects, plus his experience and leadership, each with its own page. |
+| **Works** | Four research projects, plus his education and leadership, each with its own page. |
+| **Experience** | Scrolling draws a living streak of bacteria from role to role. Each role grows its own colony; the longer the role, the larger the colony. Touch one and it scatters, then grows back. |
 | **About** | A short introduction, then his achievements beside a petri dish whose bacteria swim into a shape for each award. |
 | **Skills** | Seven groups of laboratory skills that open one at a time. |
-| **Contact** | A hand lifts the receiver of an old telephone while the cord stretches. |
+| **Contact** | A hand lifts the receiver of an old telephone while the cord stretches. Below, his profiles and publications are numbered lines beside a working dial: pointing at one dials it. |
 
 The site works on phones, tablets and computers, and by keyboard. For visitors who turn motion off, the animations stay still.
 
@@ -38,7 +39,7 @@ The result is in `dist/`. Upload the contents of that folder to any static host;
 
 ## Change the content
 
-Almost all the text is in [`src/content.js`](src/content.js): the introduction, achievements, skills, projects and contact details. Change the words there and the design follows.
+Almost all the text is in [`src/content.js`](src/content.js): the introduction, experience, achievements, skills, projects and contact details. Change the words there and the design follows.
 
 Three settings at the top of that file matter when the site goes online:
 
@@ -58,6 +59,7 @@ src/render.js     turns the text into pages
 src/styles/       the look of each page
 src/gate/         the loading gate
 src/home/         the 3D Earth and the character
+src/colony.js     the streak and the colonies in Experience
 src/dish.js       the petri dish in Achievements
 src/art/          drawings: the character, typewriter and telephone
 ```

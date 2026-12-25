@@ -53,7 +53,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Pages that scroll keep room for the scrollbar, so the header never shifts. */
-.page-about, .page-skills, .page-contact, .page-work { scrollbar-gutter: stable; }
+.page-experience, .page-about, .page-skills, .page-contact, .page-work { scrollbar-gutter: stable; }
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }

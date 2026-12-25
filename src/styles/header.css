@@ -4,8 +4,8 @@
   padding-inline: var(--edge);
 }
 /* On scrolling pages the header stays put over a soft black fade. */
-:is(.page-home, .page-about, .page-skills, .page-contact) .site-header { position: fixed; right: auto; width: 100vw; }
-:is(.page-about, .page-skills, .page-contact) .site-header::before {
+:is(.page-home, .page-experience, .page-about, .page-skills, .page-contact) .site-header { position: fixed; right: auto; width: 100vw; }
+:is(.page-experience, .page-about, .page-skills, .page-contact) .site-header::before {
   content: ''; position: absolute; inset: -24px 0 -32px; z-index: -1; pointer-events: none;
   background: linear-gradient(#050505 12%, rgb(5 5 5 / .9) 48%, transparent);
 }
@@ -19,8 +19,7 @@
 /* A petri dish: the ring fills as the page is read. */
 .mark-dish { position: relative; flex: none; width: var(--dish); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#15211e, #090d0c); }
 .mark-dish svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(241 243 237 / .38); stroke-width: 1.5; }
-.mark-dish .mark-read { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: var(--read, 0) 2; rotate: -90deg; transform-origin: center; }
-.mark-cells { rotate: var(--turn, 0deg); }
+.mark-dish .mark-read { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 0 2; rotate: -90deg; transform-origin: center; }
 .mark-cells g { stroke: none; transform-origin: 24px 24px; }
 .mark-cells path { fill: none; stroke-width: 5.6; stroke-linecap: round; stroke-linejoin: round; }
 .mark-cells .tail { stroke-width: 1.4; }
@@ -52,7 +51,7 @@
 .menu {
   position: absolute; top: 0; right: 0; isolation: isolate; overflow: hidden;
   width: min(340px, 100vw - 2 * var(--edge));
-  height: min(494px, 100svh - 40px);
+  height: min(560px, 100svh - 40px);
   background: var(--button); color: var(--button-ink);
   clip-path: inset(0 0 calc(100% - 48px) calc(100% - 118px) round var(--radius));
   pointer-events: none;
@@ -168,13 +167,13 @@
 @keyframes mark-spin { to { transform: rotate(1turn); } }
 @keyframes mark-tail { to { transform: rotate(28deg); } }
 /* Short screens: tighter rows, then two columns, so every link stays in view. */
-@media (max-height: 533px) {
+@media (max-height: 599px) {
   .site-header { top: 20px; }
   .menu-links { top: 60px; gap: 2px; }
   .menu-link { min-height: 44px; font-size: min(9vw, 32px); }
 }
-@media (max-height: 400px) and (min-width: 320px) {
-  .menu { width: min(440px, 100vw - 2 * var(--edge)); height: min(214px, 100svh - 40px); }
+@media (max-height: 440px) and (min-width: 320px) {
+  .menu { width: min(440px, 100vw - 2 * var(--edge)); height: min(258px, 100svh - 40px); }
   .menu-links { display: grid; grid-template-columns: 1fr 1fr; align-content: start; column-gap: 16px; }
   .menu-link { font-size: min(5vw, 24px); }
 }
