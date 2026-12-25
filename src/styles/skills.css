@@ -1,0 +1,97 @@
+.page-skills, .page-skills body { background: #000; }
+.skills {
+  --edge: clamp(18px, 4.2vw, 64px);
+  --top: clamp(94px, 11svh, 130px);
+  --bottom: clamp(18px, 3.5svh, 48px);
+  --rule: var(--line);
+  --muted: var(--quiet);
+  --slide: .42s cubic-bezier(.23, .04, .23, 1.05);
+  --number-from: 0 20px;
+  min-height: 100svh; padding: var(--top) var(--edge) var(--bottom);
+}
+.skill-list { container-type: size; overflow-anchor: none; display: flex; height: calc(100svh - var(--top) - var(--bottom)); }
+
+/* Seven strips. The open one takes all the space the other titles leave. */
+.skill {
+  --strip: clamp(56px, (100cqw - 77cqh) / 7, 9.5cqw);
+  --gap: clamp(12px, 1.25cqw, 28px);
+  --picture: calc(100cqw - 7 * var(--strip) - var(--gap));
+  position: relative; display: flex; flex: 0 0 var(--strip); min-width: 0; min-height: 0;
+  transition: flex-grow var(--slide);
+}
+.skill[data-open] { flex-grow: 100; }
+.skill::before, .skill:last-child::after { content: ''; position: absolute; inset-block: 0; left: 0; width: 1px; background: var(--rule); pointer-events: none; }
+.skill:last-child::after { left: auto; right: 0; }
+
+.skill h2 { flex: 0 0 var(--strip); min-width: 0; margin: 0; font: 500 clamp(24px, min(2.95cqw, 5.65cqh), 58px)/1.05 var(--sans); }
+.skill button {
+  display: flex; flex-direction: column-reverse; justify-content: space-between; align-items: center;
+  width: 100%; height: 100%; padding: var(--gap) 0; background: none; scroll-margin-top: 96px;
+  color: var(--muted); letter-spacing: -.04em; white-space: nowrap; transition: color .3s ease-out;
+}
+.skill button[aria-expanded='true'] { color: var(--ink); cursor: default; }
+.skill button:focus-visible { outline-width: 2px; outline-offset: -4px; }
+.skill :is(.skill-name, .skill-number) { writing-mode: vertical-rl; transform: rotate(180deg); }
+.skill-number { color: var(--accent); font: italic 400 .84em/1.1 var(--serif); letter-spacing: -.01em; opacity: 0; translate: var(--number-from); transition: opacity .3s ease-out, translate .3s ease-out; }
+.skill[data-open] .skill-number { opacity: 1; translate: 0 0; }
+
+.skill-panel { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+.skill-art {
+  position: absolute; inset: var(--gap) var(--gap) var(--gap) 0; overflow: hidden;
+  border-radius: var(--radius-picture); background: #131313; opacity: 0; transition: opacity .3s cubic-bezier(.25, .1, .35, 1);
+}
+.skill[data-open] .skill-art { opacity: 1; }
+/* The picture keeps its full width, so opening a strip uncovers it instead of stretching it. */
+.skill-art img { position: absolute; left: 50%; display: block; width: var(--picture); height: 100%; transform: translateX(-50%); object-fit: cover; object-position: 50% 14%; user-select: none; }
+.skill-copy {
+  position: absolute; bottom: 0; left: 0; width: var(--picture);
+  padding: clamp(65px, 12cqh, 160px) clamp(20px, 2.2cqw, 56px) clamp(20px, 3.5cqh, 48px);
+  background: linear-gradient(transparent, rgb(0 0 0 / .6) 39%, rgb(0 0 0 / .87)); color: #fff;
+  opacity: 0; translate: 0 14px; transition: opacity .11s ease, translate .18s ease;
+}
+.skill[data-open] .skill-copy { opacity: 1; translate: 0 0; transition: opacity .26s ease .12s, translate .3s ease-out .12s; }
+.skill-copy p { margin: 0; font-size: clamp(15px, min(1.33cqw, 2.65cqh), 24px); line-height: 1.46; text-wrap: pretty; }
+.skill-copy ul { display: flex; flex-wrap: wrap; gap: .5em; margin: 1.15em 0 0; padding: 0; list-style: none; color: #fff; font-size: clamp(12px, min(1.01cqw, 2cqh), 18px); line-height: 1.45; }
+.skill-copy li { padding: .32em .75em; border: 1px solid rgb(255 255 255 / .32); border-radius: var(--radius); background: rgb(0 0 0 / .35); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.returning) .skill { animation: strip-in .48s var(--ease) backwards; }
+  html:not(.returning) .skill:nth-child(n + 2) { animation-delay: 55ms; }
+  html:not(.returning) .skill:nth-child(n + 4) { animation-delay: 90ms; }
+  html:not(.returning) .skill:nth-child(n + 6) { animation-delay: 125ms; }
+  @starting-style {
+    .skill[data-open] .skill-number { opacity: 0; translate: var(--number-from); }
+    .skill[data-open] .skill-art { opacity: 0; }
+    .skill[data-open] .skill-copy { opacity: 0; translate: 0 14px; }
+  }
+}
+@keyframes strip-in { from { opacity: 0; transform: translateY(18px); } }
+
+/* Phones and short screens: the strips become an accordion. */
+@media (max-width: 767px), (max-height: 500px) {
+  .skills {
+    --edge: clamp(16px, 5.2vw, 36px); --top: 88px; --bottom: 16px;
+    --row: clamp(48px, 6.05svh, 66px);
+    --open-row: max(min(97vw, 340px), 100svh - var(--top) - var(--bottom) - 7 * var(--row));
+    --rule: #303030; --muted: #828282; --number-from: -20px 0;
+  }
+  .skill-list { container-type: inline-size; flex-direction: column; height: calc(7 * var(--row) + var(--open-row)); }
+  .skill { --strip: var(--row); --picture: 100%; flex-direction: column-reverse; border-bottom: 1px solid var(--rule); }
+  .skill::before, .skill:last-child::after { display: none; }
+  .skill h2 { flex: none; height: calc(var(--row) - 1px); font-size: clamp(19px, 5.9cqw, 30px); }
+  .skill button { flex-direction: row; padding: 0; }
+  .skill :is(.skill-name, .skill-number) { writing-mode: horizontal-tb; transform: none; }
+  .skill-number { font-size: clamp(15px, 4.7cqw, 21px); }
+  .skill-art { inset: 8px 0 0; }
+  .skill-art img { top: 50%; height: calc(var(--open-row) - 8px); transform: translate(-50%, -50%); }
+  .skill-copy { padding: 58px 5.2cqw 5.2cqw; }
+  .skill-copy p { font-size: clamp(13px, 4cqw, 17px); }
+  .skill-copy ul { margin-top: .9em; font-size: clamp(11px, 3.34cqw, 14px); }
+}
+/* Wide but short: picture on the left, words on the right. */
+@media (min-width: 510px) and (max-width: 767px) and (min-aspect-ratio: 3/4), (min-width: 510px) and (max-height: 500px) and (min-aspect-ratio: 3/4) {
+  .skills { --open-row: clamp(270px, 81svh, 382px); }
+  .skill-art { --photo: min(46%, var(--open-row)); background: #000; }
+  .skill-art img { left: 0; width: var(--photo); transform: translateY(-50%); }
+  .skill-copy { inset: 50% 0 auto var(--photo); width: auto; padding: 0 4cqw; transform: translateY(-50%); background: none; }
+}

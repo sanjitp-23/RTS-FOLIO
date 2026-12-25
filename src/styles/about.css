@@ -1,0 +1,106 @@
+.about {
+  display: grid; align-items: center; overflow: clip; min-height: 100svh;
+  padding: clamp(108px, 12svh, 140px) 5.5vw clamp(36px, 5.2svh, 80px);
+}
+.about-grid {
+  --indent: 24%;
+  display: grid; align-items: start; column-gap: 8%;
+  width: min(100%, 1440px, max(1020px, 158svh)); margin-inline: auto;
+  grid-template: 'name portrait' auto 'text portrait' auto 'typewriter portrait' 1fr / minmax(0, 49fr) minmax(0, 43fr);
+}
+.about-name {
+  grid-area: name; margin: -.075em 0 0 -.045em;
+  font: 600 clamp(68px, min(8.5vw, 14.5svh), 140px)/.92 var(--sans); letter-spacing: -.028em;
+}
+/* Each line is a window that its letters rise into. */
+.name-line { display: block; overflow: clip; margin: -.055em -.07em -.2em; padding: .055em .07em .2em; }
+.name-line + .name-line { padding-left: .49em; font: italic 400 1.1em/.86 var(--serif); letter-spacing: -.02em; }
+
+.about-text {
+  grid-area: text; margin: clamp(30px, min(3.1vw, 5svh), 52px) 0 0 var(--indent);
+  color: var(--reading); font-size: clamp(16px, min(1.21vw, 2.05svh), 18.5px); line-height: 1.6;
+}
+.about-text p { margin: 0; text-wrap: pretty; }
+.about-text p + p { margin-top: 1.33em; }
+.about-text .about-hello { color: var(--ink); font: italic 400 2.05em/1.05 var(--serif); letter-spacing: -.012em; }
+.about-text .about-hello + p { margin-top: .7em; }
+
+.typewriter {
+  grid-area: typewriter; position: relative; container-type: inline-size;
+  width: clamp(155px, min(18vw, 22svh), 210px); margin: clamp(18px, 2.5svh, 32px) 0 0 var(--indent);
+}
+.typewriter svg { display: block; width: 100%; height: auto; }
+.typewriter :is(figcaption, .typed) {
+  position: absolute; top: 7.5%; left: 25%; width: 50%;
+  color: #000; font: 400 4.8cqi/1.15 var(--mono); letter-spacing: -.04em; white-space: pre;
+}
+.typewriter figcaption { white-space: normal; }
+.typewriter figcaption span { display: block; }
+.typebar {
+  position: absolute; top: 43%; left: 49%; width: 2%; height: 10%; border-radius: 2px;
+  background: linear-gradient(90deg, #2b2a25, #a59c85, #302e27);
+  transform: scaleY(0); transform-origin: bottom;
+}
+
+.portrait { grid-area: portrait; position: relative; width: 100%; aspect-ratio: 43 / 55; margin: 0; }
+.portrait-picture { position: absolute; inset: 0; overflow: hidden; }
+.portrait-picture img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+.portrait-picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+.portrait::before, .portrait::after { content: ''; position: absolute; width: 9%; aspect-ratio: 1; border: 0 solid; pointer-events: none; }
+.portrait::before { top: -8px; left: -8px; border-width: 1.5px 0 0 1.5px; }
+.portrait::after { right: -8px; bottom: -8px; border-width: 0 1.5px 1.5px 0; }
+
+/* Achievements: one line each, made from the site's existing pieces. */
+.achievements { container-type: inline-size; padding: clamp(104px, 13svh, 150px) 5.5vw clamp(72px, 12svh, 140px); overflow: clip; }
+.achievements > * { width: min(100%, 1440px, max(1020px, 158svh)); margin-inline: auto; }
+.achievements .boxed-heading { width: max-content; margin: 0; padding: .25em .33em .16em; translate: max(0px, (100cqw - max(1020px, 158svh)) / 2, (100cqw - 1440px) / 2); }
+@media (max-width: 1250px) { .portrait { aspect-ratio: 73 / 100; } }
+@media (min-width: 700px) and (max-width: 1040px) {
+  .about, .achievements { padding-inline: 4.2vw; }
+  .about-grid { --indent: 12%; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 4.5%; }
+  .about-name { font-size: 8vw; }
+  .about-text { font-size: clamp(15.5px, 1.8vw, 17px); }
+}
+@media (min-width: 700px) and (min-aspect-ratio: 5/4) {
+  .about { padding-bottom: 3.5svh; }
+  .about-text { margin-top: 1.4svh; line-height: 1.5; }
+  .about-text .about-hello { font-size: 1.9em; }
+  .about-text .about-hello + p { margin-top: .4em; }
+  .about-text p + p { margin-top: .9em; }
+  .typewriter { margin-top: .4svh; }
+}
+/* Short windows: the typewriter moves up beside the name, so the first screen still holds it all. */
+@media (min-width: 700px) and (min-aspect-ratio: 5/4) and (max-height: 820px) {
+  .about { padding-block: clamp(84px, 13svh, 108px) 3svh; }
+  .about-grid { --indent: 12%; grid-template: 'name typewriter portrait' auto 'text text portrait' 1fr / minmax(0, 33fr) minmax(0, 16fr) minmax(0, 43fr); column-gap: 3.5%; }
+  .about-text { margin-top: 3svh; }
+  .typewriter { align-self: end; justify-self: end; width: min(100%, 24svh); margin: 0 0 1svh; }
+  .portrait { justify-self: end; width: min(100%, (84svh - 40px) * 43 / 55); }
+}
+@media (max-width: 699px) {
+  .about { padding: 108px 20px 36px; }
+  .about-grid {
+    grid-template: 'name typewriter' auto 'text text' auto 'portrait portrait' auto / max-content minmax(0, 1fr);
+    align-items: center; gap: 28px 2.5%;
+  }
+  .about-name { font-size: 11.5vw; }
+  .about-text { margin: 0; font-size: clamp(16px, 3.8vw, 19px); }
+  .about-text p + p { margin-top: 1.1em; }
+  .typewriter { justify-self: end; width: min(40vw, 205px); margin: 0; }
+  .portrait { justify-self: center; max-width: 400px; aspect-ratio: 3 / 4; }
+  .achievements { padding: 96px 20px 64px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .waiting { opacity: 0; }
+  .about [style*='--n'] { display: inline-block; }
+  .shown .name-line > span { animation: letter-rise .95s var(--ease) calc(var(--n) * 35ms) backwards; }
+  .about-text p:nth-child(2) { --after: 75ms; }
+  .about-text p:nth-child(3) { --after: 150ms; }
+  .about-text p:nth-child(4) { --after: 210ms; }
+  .about-text .shown span { animation: word-rise .54s var(--ease) calc(var(--after, 0ms) + var(--n) * 16ms) backwards; }
+  .typewriter.shown { animation: word-rise .6s var(--ease) backwards; }
+  .typed + figcaption { opacity: 0; }
+}
+@keyframes letter-rise { from { transform: translateY(126%); } }
+@keyframes word-rise { from { opacity: 0; transform: translateY(.5em); } }

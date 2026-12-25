@@ -1,0 +1,67 @@
+/* Allo, trimmed to the letters and styles this site uses. Licence: src/fonts/ALLO-LICENSE.txt */
+@font-face { font-family: Allo; font-weight: 400 600; font-display: swap; src: url('../fonts/allo-text.woff2') format('woff2'); }
+@font-face { font-family: Allo; font-weight: 900; font-display: swap; src: url('../fonts/allo-display.woff2') format('woff2'); }
+/* The italic accent. Licence: src/fonts/INSTRUMENT-SERIF-LICENSE.txt */
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/instrument-serif-italic.woff2') format('woff2'); }
+
+:root {
+  --black: #050505;
+  --ink: #f1f3ed;
+  --accent: #b8d8eb;
+  --button: #fff;
+  --button-ink: #111;
+  --tag: #141314;
+  --reading: #d2d3ce;
+  --reading-soft: #ccd0cf;
+  --quiet: #858585;
+  --line: #393939;
+
+  --sans: Allo, system-ui, sans-serif;
+  --mono: 'DM Mono', ui-monospace, monospace;
+  --serif: 'Instrument Serif', Georgia, serif;
+
+  --edge: clamp(18px, 4.2vw, 64px);
+  --radius: 9px;
+  --radius-picture: 12px;
+
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --spring: cubic-bezier(.22, .88, .28, 1.2);
+  --snap: cubic-bezier(.22, .83, .25, 1.12);
+
+  color-scheme: dark;
+  background: var(--black);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-synthesis: none;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+body { margin: 0; }
+p, li, figcaption, summary { font-family: var(--mono); }
+em { font: italic 400 1.12em/1 var(--serif); letter-spacing: -.012em; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+a, button { -webkit-tap-highlight-color: transparent; }
+:is(a, button):focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* Pages that scroll keep room for the scrollbar, so the header never shifts. */
+.page-about, .page-skills, .page-contact, .page-work { scrollbar-gutter: stable; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: .38s;
+    animation-timing-function: ease-in-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,51 @@
+/* 1em is the button height. --open runs from 0 (rest) to 1 (hover). */
+.ticket {
+  --open: 0;
+  --shape: var(--rest);
+  position: relative; flex: none;
+  display: inline-grid; grid-template-columns: 1em var(--size); column-gap: .1333em; align-items: center;
+  min-height: 44px; color: var(--button-ink); font: 500 46px/1.3 var(--sans);
+  transition: scale .24s var(--snap);
+}
+.ticket-shape {
+  position: absolute; top: 50%; translate: 0 -50%; width: 100%; height: 1em;
+  overflow: visible; fill: var(--button); pointer-events: none;
+}
+.ticket-shape path { d: var(--shape); transition: d .58s var(--spring); }
+.ticket-tab, .ticket-panel {
+  position: relative; height: 1em; display: flex; align-items: center; justify-content: center;
+  transition: transform .58s var(--spring);
+}
+.ticket-tab { transform-origin: right center; transform: translateX(calc(-.1em * var(--open))) rotate(calc(-6deg * var(--open))); }
+.ticket-panel { transform: translateX(calc(.1111em * var(--open))); }
+:is(.ticket-tab, .ticket-panel) svg { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.ticket-tab svg { width: .58em; stroke-width: 1.85; transform: rotate(calc(-12deg * var(--open))); transition: transform .58s var(--spring); }
+.ticket-globe .ticket-tab svg { transform: rotate(calc(-26deg + 60deg * var(--open))); }
+
+.ticket-label {
+  height: 1.3em; overflow: hidden; white-space: nowrap; font-size: max(13px, .4em); letter-spacing: -.035em;
+  transform: translateX(calc(-.585em * var(--open))); transition: transform .43s var(--snap);
+}
+.ticket-label > span { display: block; height: 1.3em; transform: translateY(calc(-100% * var(--open))); transition: transform .42s var(--ease); }
+.ticket-panel > svg {
+  position: absolute; right: .205em; width: .355em; stroke-width: 2.4; opacity: var(--open);
+  transform: translate(calc(-35% * (1 - var(--open))), calc(35% * (1 - var(--open))));
+  transition: transform .43s var(--snap), opacity .2s;
+}
+
+.ticket[aria-disabled] { cursor: default; }
+.ticket:active { scale: .96; }
+.ticket:focus-visible { border-radius: .22em; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .ticket:hover { --open: 1; --shape: var(--stretched); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticket:is(:focus-visible, :active) { --open: 1; --shape: var(--stretched); }
+}
+/* Browsers that cannot move the outline keep it still; the label still rolls. */
+@supports not (d: path('M0 0')) {
+  .ticket-tab, .ticket-panel { transform: none; }
+}
+@media (max-width: 960px), (max-height: 690px) { .ticket { font-size: 40px; } }
+@media (max-width: 599px) { .ticket { font-size: 35px; } }
+@media (max-width: 370px) { .ticket { font-size: 32px; } }

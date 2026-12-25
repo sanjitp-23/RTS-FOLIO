@@ -1,0 +1,56 @@
+/* The gate to Home. The bacteria are drawn on the canvas; the disc is a paper antibiotic
+   disc, and the clear zone around it grows as the page loads. */
+.gate { display: none; }
+.loading .gate, .gate.leaving {
+  position: fixed; inset: 0; z-index: 20; overflow: clip; display: grid; place-items: center;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.loading .gate:not(.leaving) { background: var(--black); }
+.gate-cells { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gate-middle { position: relative; display: grid; justify-items: center; text-align: center; pointer-events: none; }
+.gate-middle p { margin: 0; }
+.gate-name { font: 600 clamp(32px, min(3.6vw, 6.4vh), 60px)/1.05 var(--sans); letter-spacing: -.04em; }
+.gate .gate-role { margin-top: .12em; font: italic 400 clamp(22px, min(2.2vw, 4vh), 36px)/1.1 var(--serif); letter-spacing: -.005em; }
+
+.gate-disc {
+  --disc: clamp(104px, min(9.4vw, 17vh), 156px);
+  position: relative; display: grid; place-items: center; width: var(--disc); aspect-ratio: 1; margin-block: clamp(16px, 3.2vh, 34px);
+  border-radius: 50%; background: #fff; color: #111; pointer-events: auto; cursor: progress;
+  transition: scale .5s var(--spring);
+}
+.gate-disc > span { grid-area: 1 / 1; }
+.gate-ring {
+  --part: 0; position: absolute; inset: -9px; border-radius: 50%;
+  background: conic-gradient(var(--ink) calc(var(--part) * 1turn), rgb(241 243 237 / .16) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.4px));
+}
+.gate-count { font: 600 calc(var(--disc) * .34)/1 var(--sans); letter-spacing: -.05em; font-variant-numeric: tabular-nums; transition: opacity .25s, translate .45s var(--ease); }
+.gate-enter { font: italic 400 calc(var(--disc) * .36)/1 var(--serif); letter-spacing: -.01em; opacity: 0; translate: 0 .5em; transition: opacity .35s .1s, translate .55s var(--ease) .1s; }
+.open-me .gate-disc { cursor: pointer; }
+.open-me .gate-count { opacity: 0; translate: 0 -.5em; }
+.open-me .gate-enter { opacity: 1; translate: 0; }
+.open-me .gate-disc::before, .open-me .gate-disc::after {
+  content: ''; position: absolute; inset: -9px; border: 2px solid var(--ink); border-radius: 50%; animation: zone 2.6s ease-out infinite;
+}
+.open-me .gate-disc::after { animation-delay: 1.3s; }
+.open-me .gate-disc:focus-visible { outline-offset: 16px; }
+@media (hover: hover) { .open-me .gate-disc:hover { scale: 1.09; } }
+.open-me .gate-disc:active { scale: .94; transition-duration: .12s; }
+@keyframes zone { from { opacity: .75; } to { scale: 1.38; opacity: 0; } }
+
+.gate-hint { display: grid; justify-items: center; font-size: clamp(13px, 1.1vw, 17px); line-height: 1.4; color: var(--ink); }
+.gate-hint > span { grid-area: 1 / 1; transition: opacity .4s, translate .5s var(--ease); }
+.with-touch { display: none; }
+@media (max-width: 480px) { .gate-hint { max-width: 32ch; text-wrap: balance; } }
+@media (hover: none) { .with-touch { display: block; } .with-mouse { display: none; } }
+.gate-after { opacity: 0; translate: 0 .6em; }
+.learned .gate-hint > span { opacity: 0; translate: 0 -.6em; }
+.learned .gate-hint > .gate-after { opacity: 1; translate: 0; transition-delay: .35s; }
+
+.gate.leaving { pointer-events: none; }
+.leaving .gate-middle p { opacity: 0; transition: opacity .25s; }
+.gate.leaving .gate-disc { scale: 0; transition: scale .34s cubic-bezier(.5, -.4, .8, .4); }
+/* No graphics: the black page fades instead of opening. */
+.gate.plain { background: var(--black); }
+.gate.plain .gate-hint { visibility: hidden; }
+.gate.plain.leaving { background: var(--black); opacity: 0; transition: opacity .8s .2s; }

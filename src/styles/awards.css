@@ -1,0 +1,63 @@
+.award-stage { --dish: clamp(250px, min(29vw, 54svh), 440px); --beside: calc(var(--dish) + 3vw); position: relative; margin-block: clamp(28px, 4.6svh, 60px) 0; }
+.award-list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.award {
+  position: relative; display: grid; grid-template: 'result title' auto 'result event' auto / 11em minmax(0, 1fr);
+  column-gap: 2vw; row-gap: .5em; align-items: baseline;
+  padding: clamp(15px, 2.35svh, 32px) var(--beside) clamp(15px, 2.35svh, 32px) 0;
+  font-size: clamp(14px, 1.05vw, 17px); transition: opacity .4s;
+}
+/* The line above each award; a bright one runs over it when the award is chosen. */
+.award::before, .award::after { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: var(--line); transform-origin: left; }
+.award::after { background: var(--accent); scale: 0 1; transform-origin: right; transition: scale .7s var(--ease); }
+.award.on::after { scale: 1 1; transform-origin: left; }
+.hovering .award:not(.on) { opacity: .45; }
+
+.award-result { grid-area: result; justify-self: start; color: var(--accent); font: italic 400 2.1em/1 var(--serif); letter-spacing: -.01em; white-space: nowrap; }
+.award h3 { grid-area: title; position: relative; margin: 0; font: 600 clamp(28px, 3.3vw, 58px)/1.02 var(--sans); letter-spacing: -.05em; }
+.award p { grid-area: event; margin: 0; color: var(--reading-soft); line-height: 1.5; text-wrap: pretty; }
+
+/* Two copies of the title: the upright one rolls away, the italic one rolls in. */
+.upright, .slanted { display: block; text-wrap: balance; }
+.slanted { position: absolute; inset: 0; font: italic 400 1.13em/.903 var(--serif); letter-spacing: -.015em; }
+.award .word { display: inline-block; overflow: clip; margin: -.12em -.09em -.24em; padding: .12em .09em .24em; white-space: nowrap; }
+.award .word > span { display: inline-block; transition: transform .55s var(--ease) calc(var(--n) * 14ms); }
+.slanted .word > span { transform: translateY(135%); }
+.on .upright .word > span { transform: translateY(-135%); }
+.on .slanted .word > span { transform: none; }
+
+.dish {
+  position: absolute; top: 0; right: 0; width: var(--dish); aspect-ratio: 1; border-radius: 50%; cursor: crosshair;
+  background: radial-gradient(circle at 50% 42%, #14201d, #0b1211 62%, #080c0b); box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 9px var(--black), 0 0 0 10px var(--quiet);
+  transform: translateY(var(--y, 0)) perspective(900px) rotateX(var(--tilt, 0)) rotateY(var(--lean, 0));
+}
+.dish canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
+/* Light on the glass; it turns as the dish rolls down the list. */
+.dish::after {
+  content: ''; position: absolute; inset: 3.2%; border: 2px solid; border-color: rgb(241 243 237 / .75) transparent transparent; border-radius: 50%;
+  rotate: calc(var(--roll, 0deg) - 38deg); pointer-events: none;
+}
+html:not(.js) .dish { display: none; }
+html:not(.js) .award { padding-right: 0; }
+
+@media (max-width: 699px) {
+  .award-stage { --dish: clamp(92px, 31vw, 190px); --beside: calc(var(--dish) + 20px); }
+  .award { grid-template: 'result' auto 'title' auto 'event' auto / minmax(0, 1fr); row-gap: 10px; padding-block: 26px; font-size: 14px; }
+  .award h3 { font-size: clamp(25px, 8vw, 46px); }
+  .award p { font-size: clamp(15px, 3.8vw, 17px); }
+  .dish { box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 6px var(--black), 0 0 0 7px var(--quiet); right: 7px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .achievements .waiting::before { opacity: 0; }
+  .achievements .boxed-heading.shown { animation: box-open 1s var(--ease) backwards; }
+  .award.shown::before { animation: line-draw 1.1s var(--ease) var(--after, 0ms) backwards; }
+  .award.shown > :is(.award-result, p) { animation: word-rise .7s var(--ease) calc(var(--after, 0ms) + 160ms) backwards; }
+  .award.shown > p { animation-delay: calc(var(--after, 0ms) + 380ms); }
+  .award.shown h3 .word > span { animation: letter-up .9s var(--ease) calc(var(--after, 0ms) + 120ms + var(--n) * 16ms) backwards; }
+  .award.on.shown .upright .word > span { animation: none; }
+  .dish.shown { animation: dish-in 1s var(--spring) .25s backwards; }
+}
+@keyframes box-open { from { clip-path: inset(-40% 100% -10% -2%); } to { clip-path: inset(-40% -2% -10% -2%); } }
+@keyframes line-draw { from { transform: scaleX(0); } }
+@keyframes letter-up { from { transform: translateY(135%); } }
+@keyframes dish-in { from { scale: 0; } }

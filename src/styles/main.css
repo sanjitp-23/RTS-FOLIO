@@ -1,0 +1,13 @@
+@import '@fontsource/dm-mono/latin-400.css';
+@import '@fontsource/dm-mono/latin-400-italic.css';
+@import './base.css';
+@import './header.css';
+@import './ticket.css';
+@import './about.css';
+@import './awards.css';
+@import './skills.css';
+@import './contact.css';
+@import './project.css';
+@import './works.css';
+@import './home.css';
+@import './gate.css';
